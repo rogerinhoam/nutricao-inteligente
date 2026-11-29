@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <!-- viewport-fit=cover: aproveita toda a área útil da tela em dispositivos móveis -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Nutrição Inteligente — Plano 20 Dias</title>
+  <meta name="description" content="Modelo educativo de planejamento alimentar de 20 dias: cronograma, doces inteligentes, SOS anti-impulso, compras econômicas e check-in diário." />
+
+  <!-- PWA: instalar na tela inicial e abrir em modo standalone -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Nutrição" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#163A34" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#101916" media="(prefers-color-scheme: dark)" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ==================== CABEÇALHO ==================== -->
+  <header class="appbar">
+    <div class="appbar-inner">
+      <button class="icon-btn" type="button" data-action="open-settings" aria-label="Abrir ajustes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+      </button>
+      <div class="appbar-title">
+        <h1>Nutrição Inteligente</h1>
+        <p id="appbar-sub">Plano 20 Dias • Sem Peixe • Baixo Custo</p>
+      </div>
+      <button class="sos-btn" type="button" data-action="tab" data-tab="sos" aria-label="Abrir SOS">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v3.75m0 3.75h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <span>SOS</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="main">
+
+    <!-- Banner de instalação no iOS (aparece no Safari antes de instalar) -->
+    <div id="install-banner" class="install-banner no-print" hidden>
+      <div class="install-icon">📲</div>
+      <div class="install-text">
+        <strong>Instale como aplicativo</strong>
+        <span>Toque em <b>Compartilhar</b> <svg class="inline-share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" /></svg> e depois em <b>Adicionar à Tela de Início</b>.</span>
+        <button type="button" class="link-btn" data-action="open-install">Ver passo a passo</button>
+      </div>
+      <button class="icon-btn icon-btn-sm" type="button" data-action="dismiss-install" aria-label="Fechar aviso">✕</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 1: HOJE (CRONOGRAMA)                                              -->
+    <!-- ===================================================================== -->
+    <section id="view-hoje" class="view" data-view="hoje" aria-label="Cronograma de hoje">
+
+      <!-- Agora / Próximo -->
+      <div id="now-card" class="now-card"></div>
+
+      <!-- Progresso de hoje -->
+      <div class="card stack">
+        <div class="row between wrap gap">
+          <div>
+            <h2 class="h2">Cronograma de hoje</h2>
+            <p class="small muted">Toque numa opção para escolher e em <b>Receita</b> para ver o preparo</p>
+          </div>
+          <label class="wake-field">
+            <span>Acordo às</span>
+            <input id="wake-main" type="time" value="06:00" data-input="wake" />
+          </label>
+        </div>
+
+        <div class="progress-box">
+          <div class="row between">
+            <span class="small strong brand-ink">Regularidade de hoje</span>
+            <span id="regularity-label" class="small strong brand-ink">0 de 5 pilares</span>
+          </div>
+          <div class="progress"><span id="regularity-bar" style="width:0%"></span></div>
+          <div id="pillar-chips" class="pillar-chips"></div>
+          <div class="row between">
+            <p class="tiny muted">Pilares: Café, Almoço, Lanche, Virada de Chave e Jantar.</p>
+            <button type="button" class="link-btn no-print" data-action="reset-day">Resetar dia</button>
+          </div>
+        </div>
+
+        <details class="details">
+          <summary>
+            <span>📊 Estimativa calórica e proteica do que foi marcado hoje</span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9l-7 7-7-7" /></svg>
+          </summary>
+          <div class="details-body stack-sm">
+            <p class="tiny muted"><strong>Referência TACO/UNICAMP — apenas informativa, sem meta restritiva.</strong> O foco deste modelo educativo é proteína e fibras para promover saciedade e regularidade, sem restrição extrema.</p>
+            <div id="macro-totals" class="macro-grid"></div>
+            <p class="tiny muted">*Soma apenas os horários marcados como <strong>Feito</strong>, com a opção escolhida em cada bloco.</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- 8 blocos do cronograma -->
+      <div id="schedule" class="stack"></div>
+
+      <p class="disclaimer">🌿 <strong>Foco em constância, não em restrição:</strong> este plano prioriza saciedade, baixo custo (zero peixe) e redução da compulsão. Orientação educativa — não substitui médico, nutricionista ou psicólogo.</p>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2: DOCE INTELIGENTE                                               -->
+    <!-- ===================================================================== -->
+    <section id="view-doces" class="view" data-view="doces" aria-label="Doce Inteligente">
+      <div class="card stack">
+        <div>
+          <span class="eyebrow eyebrow-warm">Seção permanente</span>
+          <h2 class="h1">Doce Inteligente</h2>
+          <p class="small muted">Receitas baratas, rápidas e com fibras/proteína para atravessar a vontade de doce sem gastar caro.</p>
+        </div>
+        <div class="callout callout-warm">
+          <p class="strong">ℹ️ Transparência nutricional</p>
+          <p>Estas preparações contêm açúcares naturalmente presentes nas frutas e no leite (<strong>NÃO são livres de açúcar</strong>) e <strong>NÃO eliminam sozinhas a compulsão alimentar</strong>. Elas existem para reduzir o excesso de ultraprocessados com prazer, fibras e baixo custo.</p>
+        </div>
+        <div id="sweet-filters" class="chips no-print" role="group" aria-label="Filtrar receitas"></div>
+      </div>
+
+      <div id="sweets" class="stack"></div>
+
+      <div class="card stack-sm">
+        <h3 class="h3">🍪 Como lidar com doces convencionais (rosquinhas, chocolates) sem proibição radical</h3>
+        <ul class="bullets">
+          <li><strong>Não estoque pacotes grandes em casa:</strong> quando o pacote de rosquinha está no armário de madrugada, o cérebro cansado quase sempre vence a força de vontade.</li>
+          <li><strong>Compre porção individual quando realmente quiser:</strong> ex.: 1 bombom ou 1 unidade pequena para aquele momento específico, sem sobrar pacote aberto.</li>
+          <li><strong>Sempre após o almoço completo, nunca de estômago vazio:</strong> as proteínas e fibras do arroz, feijão, frango/ovo e legumes amortecem o pico de açúcar no sangue e diminuem o impulso de repetir. Coma sentado, no prato.</li>
+          <li><strong>Redução gradual (OMS):</strong> a Organização Mundial da Saúde recomenda reduzir açúcares livres para menos de 10% das calorias diárias (e idealmente próximo de 5%), mas isso funciona de forma sustentável quando feito sem terrorismo nutricional.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 3: SOS CONTROLE                                                   -->
+    <!-- ===================================================================== -->
+    <section id="view-sos" class="view" data-view="sos" aria-label="SOS Controle">
+      <div class="hero hero-cool stack">
+        <div>
+          <span class="eyebrow eyebrow-glass">Kit anti-impulso</span>
+          <h2 class="h1">SOS Controle Emocional</h2>
+          <p class="small">Vontade intensa de doce não é fraqueza — muitas vezes é estresse, ansiedade ou fome acumulada. Use uma ferramenta abaixo antes de agir no piloto automático.</p>
+        </div>
+        <div class="sos-quick no-print">
+          <button type="button" data-action="goto" data-target="card-hunger">🧭<span>Teste da fome</span></button>
+          <button type="button" data-action="goto" data-target="card-breath">🌬️<span>Respirar</span></button>
+          <button type="button" data-action="goto" data-target="card-pause">⏱<span>Pausa 10 min</span></button>
+          <button type="button" data-action="goto" data-target="card-midnight">🌙<span>Madrugada</span></button>
+        </div>
+        <button type="button" class="btn btn-block btn-white no-print" data-action="open-exagero">💛 Tive um episódio de exagero — e agora?</button>
+      </div>
+
+      <!-- 1. Teste da fome -->
+      <div id="card-hunger" class="card stack">
+        <div class="row between gap">
+          <div>
+            <h3 class="h3">1. Teste Rápido da Fome (3 toques)</h3>
+            <p class="tiny muted">Descubra o que está acontecendo agora antes de ir à cozinha.</p>
+          </div>
+          <button type="button" class="link-btn no-print" data-action="hunger-reset">Recomeçar</button>
+        </div>
+        <div id="hunger-box" class="inset stack-sm"></div>
+      </div>
+
+      <!-- 2. Respiração 4-6 -->
+      <div id="card-breath" class="card card-cool-line stack">
+        <div class="row between gap">
+          <div>
+            <h3 class="h3 cool-ink">2. Respiração Guiada Anti-Ansiedade</h3>
+            <p class="tiny muted">4s inspira pelo nariz • 6s solta pela boca (2 minutos)</p>
+          </div>
+          <span id="breath-countdown" class="timer-pill timer-cool">02:00</span>
+        </div>
+        <div class="orb-wrap">
+          <div class="orb-ring">
+            <div id="breath-orb" class="orb">
+              <span id="breath-sec" class="orb-sec">4s</span>
+              <span id="breath-phase" class="orb-phase">Pronto</span>
+            </div>
+          </div>
+          <p id="breath-instruction" class="orb-instruction">Toque em Iniciar para acalmar o sistema nervoso.</p>
+        </div>
+        <div class="grid-3 no-print">
+          <button id="btn-breath-toggle" type="button" class="btn btn-cool" data-action="breath-toggle">▶ Iniciar</button>
+          <button type="button" class="btn btn-soft span-2" data-action="breath-reset">↺ Reiniciar</button>
+        </div>
+      </div>
+
+      <!-- 3. Regra da pausa -->
+      <div id="card-pause" class="card card-warm-line stack">
+        <div class="row between gap">
+          <div>
+            <h3 class="h3 warm-ink">3. Regra da Pausa (10 min sem proibição)</h3>
+            <p class="tiny muted">Tira o cérebro do impulso automático sem gerar ansiedade de proibição.</p>
+          </div>
+          <span id="pause-countdown" class="timer-pill timer-warm">10:00</span>
+        </div>
+        <div class="callout callout-warm">
+          <p class="strong warm-ink">💬 Repita para si mesmo:</p>
+          <p>"Eu <strong>posso</strong> comer depois, não estou me proibindo. Agora vou beber um copo de água e sair da cozinha por 10 minutos."</p>
+          <p id="pause-msg" class="tiny muted">Muitas vezes o pico da vontade cai bastante depois dos primeiros 7 a 10 minutos.</p>
+        </div>
+        <div class="grid-3 no-print">
+          <button id="btn-pause-toggle" type="button" class="btn btn-warm" data-action="pause-toggle">▶ Iniciar 10 min</button>
+          <button type="button" class="btn btn-soft span-2" data-action="pause-reset">↺ Zerar</button>
+        </div>
+        <p class="tiny muted">O timer continua contando mesmo se você sair do app ou bloquear a tela.</p>
+      </div>
+
+      <!-- 4. Protocolo da madrugada -->
+      <div id="card-midnight" class="card stack">
+        <div>
+          <h3 class="h3">🌙 4. Protocolo Interativo da Madrugada</h3>
+          <p class="tiny muted">Toque em cada passo se acordar no meio da noite querendo comer:</p>
+        </div>
+        <div id="midnight-steps" class="stack-sm"></div>
+        <div class="callout callout-note">
+          <strong>Por que "só um docinho pequeno" piora tudo?</strong> Mesmo uma mordida doce na madrugada funciona como recompensa imediata: o cérebro aprende que acordar você às 2h da manhã gera açúcar rápido, e com o freio mental reduzido pelo sono, é muito fácil perder o controle da quantidade.
+        </div>
+      </div>
+
+      <!-- Registro de gatilhos -->
+      <div id="triggers-card" class="card stack-sm" hidden>
+        <div class="row between">
+          <h3 class="h3">📝 Registro de Gatilhos</h3>
+          <button type="button" class="link-btn no-print" data-action="clear-triggers">Limpar</button>
+        </div>
+        <div id="triggers-patterns"></div>
+        <div id="triggers-list" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 4: COMPRAS & COZINHA                                              -->
+    <!-- ===================================================================== -->
+    <section id="view-compras" class="view" data-view="compras" aria-label="Compras e cozinha">
+      <div class="card stack">
+        <div>
+          <span class="eyebrow">Zero peixe • Zero suplementos caros</span>
+          <h2 class="h1">Compras & Cozinha Econômica</h2>
+          <p class="small muted">Lista adaptável ao seu orçamento variável, sem desperdício e com preparo rápido.</p>
+        </div>
+        <div class="seg no-print" role="group" aria-label="Modo de orçamento">
+          <button type="button" data-action="budget" data-mode="apertada">💰 Semana apertada</button>
+          <button type="button" data-action="budget" data-mode="folga">🧺 Semana com folga</button>
+        </div>
+        <p id="budget-desc" class="callout callout-brand tiny"></p>
+        <div class="stack-xs">
+          <div class="row between">
+            <span id="shop-progress-text" class="small strong brand-ink">0 de 0 itens no carrinho</span>
+          </div>
+          <div class="progress progress-thin"><span id="shop-progress-bar" style="width:0%"></span></div>
+        </div>
+        <div class="grid-2 no-print">
+          <button type="button" class="btn btn-soft" data-action="share-list">📤 Enviar lista</button>
+          <button type="button" class="btn btn-soft" data-action="clear-shopping">🧹 Limpar marcados</button>
+        </div>
+      </div>
+
+      <div id="shopping" class="stack"></div>
+
+      <div class="card stack-sm">
+        <div>
+          <h3 class="h3">🔄 Substituições rápidas (se o preço subir)</h3>
+          <p class="tiny muted">Nunca trave o plano porque um item ficou caro no mercado.</p>
+        </div>
+        <div id="swaps" class="swaps"></div>
+      </div>
+
+      <div class="card stack">
+        <div>
+          <h3 class="h3">🍲 Guia Panela Única (cozinha sem desperdício)</h3>
+          <p class="tiny muted">Cozinhar em 2 blocos curtos evita chegar exausto do trabalho e apelar para linguiça ou rosquinha.</p>
+        </div>
+
+        <div class="inset inset-brand stack-sm">
+          <div class="row between">
+            <h4 class="h4 brand-ink">📅 Bloco 1: Domingo (ou dia de folga)</h4>
+            <span class="badge">~1h15</span>
+          </div>
+          <ul class="plain-list">
+            <li><strong>1. Feijão da semana:</strong> cozinhe uma panela grande e divida em potes pequenos (2 na geladeira para 3 dias; o restante congelado por até 60 dias).</li>
+            <li><strong>2. 1 kg de frango (peito ou sobrecoxa desossada):</strong> cozinhe na pressão com alho, cebola, sal e colorau e desfie tudo ainda morno.</li>
+            <li><strong>3. Arroz para 3 dias:</strong> já deixe pronto em pote tampado na geladeira.</li>
+            <li><strong>4. 6 ovos cozidos com casca:</strong> guarde em pote fechado na geladeira (duram até 5 dias) para café rápido, pausa da manhã ou emergência de madrugada.</li>
+            <li><strong>5. Pote de salada resistente:</strong> pique repolho fino e rale cenoura — duram mais de 7 dias bem fechados e entram em qualquer prato.</li>
+          </ul>
+          <div class="map-box">
+            <p class="tiny strong brand-ink center">Mapa de reaproveitamento: 1 kg de frango desfiado vira 4 refeições</p>
+            <div class="grid-2">
+              <div class="mini"><b>🍛 Almoço/Jantar</b><span>Com arroz, feijão e repolho</span></div>
+              <div class="mini"><b>🥖 Lanche da tarde</b><span>Recheio no pão francês</span></div>
+              <div class="mini"><b>🍳 Omeletão 8 min</b><span>2 col. sopa + 3 ovos</span></div>
+              <div class="mini"><b>🥣 Caldo noturno</b><span>Com abóbora, batata e chuchu</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="inset stack-xs">
+          <div class="row between">
+            <h4 class="h4">📅 Bloco 2: Quarta ou Quinta-feira</h4>
+            <span class="badge">~25 min</span>
+          </div>
+          <p class="small">Refogue a segunda proteína da semana (500 g de carne moída com chuchu/cenoura ou mais frango), renove o arroz e cozinhe uma porção de legumes (abóbora ou mandioca).</p>
+        </div>
+
+        <div class="stack-xs">
+          <h4 class="h4 brand-ink">♻️ 5 dicas anti-desperdício</h4>
+          <ol class="num-list">
+            <li><strong>Banana muito madura/escura:</strong> nunca jogue fora! Descasque, corte em rodelas e congele em saquinho — fica ainda mais doce para mingau, panqueca ou creme de cacau.</li>
+            <li><strong>Sobras de legumes cozidos:</strong> pique tudo e misture na omelete de 3 ovos do jantar ou no caldo de frango.</li>
+            <li><strong>Pão francês amanhecido:</strong> borrife um pingo de água e aqueça 2 minutos na frigideira tampada — volta a ficar crocante.</li>
+            <li><strong>Porcione antes de congelar:</strong> congele feijão e frango em potes para 2 dias, evitando descongelar e recongelar a panela toda.</li>
+            <li><strong>Compre frutas em dois pontos:</strong> metade madura para comer hoje/amanhã e metade "de vez" (mais verde) para o fim da semana.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 5: PLANO 20 DIAS                                                  -->
+    <!-- ===================================================================== -->
+    <section id="view-plano" class="view" data-view="plano" aria-label="Plano 20 dias">
+      <div id="plan-hero" class="hero hero-brand stack-sm"></div>
+
+      <!-- Check-in diário -->
+      <div class="card stack">
+        <div>
+          <span class="eyebrow">Evolução real (além da balança)</span>
+          <h2 class="h1">Check-in diário</h2>
+          <p class="small muted">Oscilações de peso são normais. Acompanhe o que realmente constrói resultado duradouro.</p>
+        </div>
+        <div id="checkin-form" class="stack no-print"></div>
+        <div id="checkin-feedback" class="callout callout-brand small" hidden></div>
+      </div>
+
+      <!-- Histórico -->
+      <div class="card stack-sm">
+        <h3 class="h3">Histórico dos 20 dias (<span id="checkin-count">0</span>/20)</h3>
+        <div id="checkin-stats"></div>
+        <div id="checkin-history" class="stack-sm"></div>
+      </div>
+
+      <!-- Roteiro das 3 semanas -->
+      <div class="card stack-sm">
+        <h3 class="h3">🗓️ Roteiro das 3 semanas</h3>
+        <div class="week week-brand" data-week="1">
+          <p class="strong brand-ink">Semana 1 (Dias 1 a 7) — Regularidade e Saciedade</p>
+          <p class="small">Colocar proteína no café da manhã, feijão + legumes no almoço e <strong>não pular o lanche da tarde</strong>. Retirar pacotes grandes de rosquinhas e doces de casa.</p>
+        </div>
+        <div class="week week-cool" data-week="2">
+          <p class="strong cool-ink">Semana 2 (Dias 8 a 14) — Controle Emocional e Madrugada</p>
+          <p class="small">Consolidar a <strong>Virada de Chave</strong> ao chegar do trabalho (banho + água + respiração 4-6), chá pré-sono e o protocolo da madrugada (nunca "um docinho pequeno").</p>
+        </div>
+        <div class="week week-warm" data-week="3">
+          <p class="strong warm-ink">Semana 3 (Dias 15 a 20) — Revisão e Consolidação</p>
+          <p class="small">Avaliar evolução no histórico (regularidade, sono, vontade de doce e estresse) e <strong>consolidar hábitos sustentáveis para manter a constância após os 20 dias</strong>.</p>
+        </div>
+      </div>
+
+      <!-- Orientações de segurança e constância -->
+      <div class="card card-alert stack-sm">
+        <h3 class="h3 warm-ink">⚠️ Boas Práticas — Constância e Saúde</h3>
+        <p class="small"><strong>1. Oscilações de peso são naturais:</strong> variações de curto prazo costumam refletir retenção de líquidos, estoque de glicogênio muscular e rotina de sono — não significam retrocesso.</p>
+        <p class="small"><strong>2. Evite o ciclo de restrição extrema:</strong> cortar refeições ou tentar "compensar" exageros favorece perda de massa magra, cansaço e efeito rebote no apetite.</p>
+        <p class="small alert-strong"><strong>3. Acompanhamento profissional:</strong> qualquer mudança alimentar mais ampla, uso de medicações ou episódios frequentes de perda de controle alimentar devem ser avaliados por médico, nutricionista ou psicólogo.</p>
+      </div>
+
+      <!-- Apoio profissional -->
+      <div class="card stack-sm">
+        <h3 class="h3">🤝 Apoio profissional gratuito ou acessível</h3>
+        <p class="small">Cuidar da saúde emocional junto com a alimentação faz toda a diferença na construção de hábitos sustentáveis — e existem opções gratuitas ou acessíveis:</p>
+        <div class="inset inset-brand">
+          <p class="strong brand-ink">🏥 UBS / SUS (gratuito)</p>
+          <p class="small">Procure a Unidade Básica de Saúde do seu bairro para consulta médica (avaliar sono, ansiedade e saúde geral) e encaminhamento para psicólogo e nutricionista da rede pública.</p>
+        </div>
+        <div class="inset inset-cool">
+          <p class="strong cool-ink">🎓 Clínicas-escola</p>
+          <p class="small">Faculdades de Psicologia e Nutrição oferecem atendimento supervisionado gratuito ou a valor simbólico para a comunidade.</p>
+        </div>
+      </div>
+
+      <!-- Fontes -->
+      <div class="card stack-sm">
+        <h3 class="h3">📚 Fontes científicas de referência</h3>
+        <ul class="links">
+          <li><a href="https://www.gov.br/saude/pt-br/assuntos/saude-brasil/publicacoes-para-promocao-a-saude/guia_alimentar_populacao_brasileira_2ed.pdf" target="_blank" rel="noopener noreferrer">Guia Alimentar para a População Brasileira — Ministério da Saúde (PDF oficial)</a></li>
+          <li><a href="https://www.gov.br/saude/pt-br" target="_blank" rel="noopener noreferrer">Ministério da Saúde do Brasil — Portal Oficial (gov.br/saude)</a></li>
+          <li><a href="https://www.who.int/publications/i/item/9789241549028" target="_blank" rel="noopener noreferrer">Diretriz da OMS (WHO) — Ingestão de Açúcares para Adultos e Crianças</a></li>
+          <li><a href="https://www.nepa.unicamp.br/taco/" target="_blank" rel="noopener noreferrer">Tabela Brasileira de Composição de Alimentos — TACO / UNICAMP</a></li>
+        </ul>
+        <button type="button" class="btn btn-primary btn-block no-print" data-action="print">🖨️ Imprimir / Salvar plano completo em PDF</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== BARRA DE NAVEGAÇÃO INFERIOR ==================== -->
+  <nav class="tabbar" aria-label="Navegação principal">
+    <div class="tabbar-inner">
+      <button type="button" class="tab" data-action="tab" data-tab="hoje">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" /></svg>
+        <span>Hoje</span>
+      </button>
+      <button type="button" class="tab" data-action="tab" data-tab="doces">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-2 2.5-5 4.5-5 9a5 5 0 0010 0c0-4.5-3-6.5-5-9z" /></svg>
+        <span>Doces</span>
+      </button>
+      <button type="button" class="tab tab-sos" data-action="tab" data-tab="sos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+        <span>SOS</span>
+      </button>
+      <button type="button" class="tab" data-action="tab" data-tab="compras">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12m-9 0a1 1 0 100 2 1 1 0 000-2zm8 0a1 1 0 100 2 1 1 0 000-2z" /></svg>
+        <span>Compras</span>
+      </button>
+      <button type="button" class="tab" data-action="tab" data-tab="plano">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <span>20 Dias</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== GAVETA INFERIOR (receitas, ajustes, exagero...) ==================== -->
+  <div id="sheet" class="sheet" aria-hidden="true">
+    <div class="sheet-backdrop" data-action="close-sheet"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-head" id="sheet-head">
+        <div class="sheet-grabber"></div>
+        <div class="sheet-head-row">
+          <div class="sheet-titles">
+            <p id="sheet-eyebrow" class="sheet-eyebrow"></p>
+            <h3 id="sheet-title" class="sheet-title"></h3>
+          </div>
+          <button type="button" class="icon-btn icon-btn-glass" data-action="close-sheet" aria-label="Fechar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+      </div>
+      <div id="sheet-body" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== DIÁLOGO DE CONFIRMAÇÃO ==================== -->
+  <div id="confirm" class="dialog" aria-hidden="true">
+    <div class="dialog-backdrop" data-action="confirm-cancel"></div>
+    <div class="dialog-panel" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h4 id="confirm-title" class="h3">Confirmar</h4>
+      <p id="confirm-msg" class="small muted"></p>
+      <div class="grid-2">
+        <button type="button" class="btn btn-soft" data-action="confirm-cancel">Cancelar</button>
+        <button type="button" class="btn btn-warm" data-action="confirm-ok" id="confirm-ok">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-wrap" aria-live="polite"><div id="toast" class="toast" hidden></div></div>
+
+  <!-- Importar backup (oculto) -->
+  <input id="import-file" type="file" accept="application/json,.json" hidden />
+
+  <noscript><p class="disclaimer">Ative o JavaScript para usar o aplicativo.</p></noscript>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
