@@ -6,6 +6,10 @@ Aplicativo web progressivo (**PWA**) **100% offline-first** desenvolvido em **HT
 
 > **Aviso educativo:** o conteúdo deste projeto tem caráter exclusivamente demonstrativo e educativo (com referências públicas do Ministério da Saúde, OMS e Tabela TACO/UNICAMP) e não substitui acompanhamento médico, nutricional ou psicológico.
 
+## 📸 Prévia
+
+![Prévia da interface](./docs/preview.png)
+
 ---
 
 ## Principais funcionalidades
